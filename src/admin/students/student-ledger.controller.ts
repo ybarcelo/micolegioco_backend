@@ -92,6 +92,21 @@ export class StudentLedgerController {
         balance_remaining: netAmountDue,
         status: 'PENDING',
       },
+      include: {
+        fee_definitions: {
+          select: {
+            concept_name: true,
+            grades: { select: { name: true } },
+          },
+        },
+        service_fees: { select: { name: true } },
+        payments: {
+          orderBy: { payment_date: 'desc' },
+          include: {
+            transactions: true,
+          },
+        },
+      },
     })
 
     return entry

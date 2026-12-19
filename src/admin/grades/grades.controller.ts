@@ -21,6 +21,30 @@ export class GradesController {
   private readonly VALID_JORNADAS        = ['MANANA', 'TARDE', 'UNICA']
   private readonly VALID_NIVELES         = ['PREESCOLAR', 'BASICA_PRIMARIA', 'BASICA_SECUNDARIA', 'MEDIA']
 
+  /** Nivel educativo -> columna de schools que lo habilita/deshabilita para ese colegio. */
+  private readonly NIVEL_TO_SCHOOL_FLAG: Record<string, 'level_preescolar_enabled' | 'level_primaria_enabled' | 'level_secundaria_enabled' | 'level_media_enabled'> = {
+    PREESCOLAR:        'level_preescolar_enabled',
+    BASICA_PRIMARIA:   'level_primaria_enabled',
+    BASICA_SECUNDARIA: 'level_secundaria_enabled',
+    MEDIA:             'level_media_enabled',
+  }
+
+  private readonly NIVEL_LABEL: Record<string, string> = {
+    PREESCOLAR:        'Preescolar',
+    BASICA_PRIMARIA:   'Básica Primaria',
+    BASICA_SECUNDARIA: 'Básica Secundaria',
+    MEDIA:             'Media',
+  }
+
+  private async assertNivelEnabled(schoolId: string, nivelEducativo: string) {
+    const flag = this.NIVEL_TO_SCHOOL_FLAG[nivelEducativo]
+    if (!flag) return
+    const school = await this.prisma.schools.findUnique({ where: { id: schoolId }, select: { [flag]: true } })
+    if (school && !(school as unknown as Record<string, boolean>)[flag]) {
+      throw new BadRequestException(`Este colegio no tiene habilitado el nivel ${this.NIVEL_LABEL[nivelEducativo]}`)
+    }
+  }
+
   @Get()
   @Roles('RECTOR', 'SECRETARIO')
   async findAll(@CurrentUser() user: JwtPayload) {
@@ -46,6 +70,7 @@ export class GradesController {
     const nivel_educativo = body.nivel_educativo ?? 'BASICA_PRIMARIA'
     if (!this.VALID_NIVELES.includes(nivel_educativo))
       throw new BadRequestException(`nivel_educativo must be one of: ${this.VALID_NIVELES.join(', ')}`)
+    await this.assertNivelEnabled(user.school_id, nivel_educativo)
 
     try {
       return await this.prisma.grades.create({
@@ -84,6 +109,11 @@ export class GradesController {
 
     if (body.nivel_educativo !== undefined && !this.VALID_NIVELES.includes(body.nivel_educativo))
       throw new BadRequestException(`nivel_educativo must be one of: ${this.VALID_NIVELES.join(', ')}`)
+    // Solo se exige que el nivel esté habilitado cuando realmente se está cambiando — dejar
+    // un grado como está (aunque su nivel ya no esté habilitado) no debe bloquearse.
+    if (body.nivel_educativo !== undefined && body.nivel_educativo !== grade.nivel_educativo) {
+      await this.assertNivelEnabled(user.school_id, body.nivel_educativo)
+    }
 
     if (body.single_section === true && !grade.single_section) {
       const counts = await this.prisma.sections.groupBy({

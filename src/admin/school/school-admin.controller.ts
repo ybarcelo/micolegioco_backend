@@ -51,6 +51,10 @@ export class SchoolAdminController {
         payroll_debit_account_number: true,
         payroll_debit_account_type: true,
         teacher_loans_enabled: true,
+        level_preescolar_enabled: true,
+        level_primaria_enabled: true,
+        level_secundaria_enabled: true,
+        level_media_enabled: true,
       },
     })
 
@@ -62,7 +66,7 @@ export class SchoolAdminController {
   @Roles('RECTOR')
   async updateSchool(
     @CurrentUser() user: JwtPayload,
-    @Body() body: { name?: string; address?: string; city?: string; phone?: string; email?: string; dane_code?: string; logo?: string; rector_name?: string; rector_signature?: string; secretary_name?: string; secretary_signature?: string; resolution_number?: string; calendar?: string; slug?: string; privacy_policy_url?: string; enrollment_opens_at?: string; enrollment_closes_at?: string; payroll_bank?: string; payroll_debit_account_number?: string; payroll_debit_account_type?: string; teacher_loans_enabled?: boolean },
+    @Body() body: { name?: string; address?: string; city?: string; phone?: string; email?: string; dane_code?: string; logo?: string; rector_name?: string; rector_signature?: string; secretary_name?: string; secretary_signature?: string; resolution_number?: string; calendar?: string; slug?: string; privacy_policy_url?: string; enrollment_opens_at?: string; enrollment_closes_at?: string; payroll_bank?: string; payroll_debit_account_number?: string; payroll_debit_account_type?: string; teacher_loans_enabled?: boolean; level_preescolar_enabled?: boolean; level_primaria_enabled?: boolean; level_secundaria_enabled?: boolean; level_media_enabled?: boolean },
   ) {
     if (body.payroll_bank !== undefined && body.payroll_bank !== null && !['BANCOLOMBIA', 'BANCO_BOGOTA'].includes(body.payroll_bank)) {
       throw new BadRequestException('Banco de nómina inválido')
@@ -156,6 +160,10 @@ export class SchoolAdminController {
           payroll_debit_account_number:  body.payroll_debit_account_number  !== undefined ? body.payroll_debit_account_number  : school.payroll_debit_account_number,
           payroll_debit_account_type:    body.payroll_debit_account_type    !== undefined ? body.payroll_debit_account_type    : school.payroll_debit_account_type,
           teacher_loans_enabled:         body.teacher_loans_enabled         !== undefined ? body.teacher_loans_enabled         : school.teacher_loans_enabled,
+          level_preescolar_enabled:      body.level_preescolar_enabled      !== undefined ? body.level_preescolar_enabled      : school.level_preescolar_enabled,
+          level_primaria_enabled:        body.level_primaria_enabled        !== undefined ? body.level_primaria_enabled        : school.level_primaria_enabled,
+          level_secundaria_enabled:      body.level_secundaria_enabled      !== undefined ? body.level_secundaria_enabled      : school.level_secundaria_enabled,
+          level_media_enabled:           body.level_media_enabled           !== undefined ? body.level_media_enabled           : school.level_media_enabled,
         },
         select: {
           id: true,
@@ -181,6 +189,10 @@ export class SchoolAdminController {
           payroll_debit_account_number: true,
           payroll_debit_account_type: true,
           teacher_loans_enabled: true,
+          level_preescolar_enabled: true,
+          level_primaria_enabled: true,
+          level_secundaria_enabled: true,
+          level_media_enabled: true,
         },
       })
 

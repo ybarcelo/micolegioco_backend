@@ -306,6 +306,10 @@ model schools {
   payroll_debit_account_number  String?   @db.VarChar(20)
   payroll_debit_account_type    String?   @db.VarChar(10)
   teacher_loans_enabled         Boolean   @default(false)
+  level_preescolar_enabled      Boolean   @default(true)
+  level_primaria_enabled        Boolean   @default(true)
+  level_secundaria_enabled      Boolean   @default(true)
+  level_media_enabled           Boolean   @default(true)
   academic_years          academic_years[]
   academic_periods        academic_periods[]
   benefit_types           benefit_types[]
